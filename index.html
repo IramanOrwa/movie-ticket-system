@@ -144,21 +144,28 @@
     </div>
 
     <!-- Bottom: Receipt / Booking Log -->
-    <section class="bg-white border border-slate-200 shadow-sm rounded-2xl p-5 space-y-2.5">
+    <section class="bg-white border border-slate-200 shadow-sm rounded-2xl p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-900">Ticket Receipt / Booking Log</h2>
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Ticket Receipt / Booking Log</h2>
+          <p class="text-xs text-slate-500">Your digital cinema pass appears below after booking</p>
+        </div>
         <button
           id="clearLogBtn"
           type="button"
-          class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+          class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer"
         >
           Clear
         </button>
       </div>
-      <pre
+      <div
         id="outputArea"
-        class="w-full min-h-[175px] p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-mono text-xs overflow-x-auto whitespace-pre"
-      >Select a movie, choose an auditorium seat (A1–E11), enter customer name, and click "Book Ticket".</pre>
+        class="space-y-3"
+      >
+        <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center text-xs text-slate-500">
+          Select a movie, choose an auditorium seat matching your Ticket Type, enter customer name, and click <span class="font-semibold text-indigo-600">Book Ticket</span>.
+        </div>
+      </div>
     </section>
   </div>
 
@@ -170,14 +177,14 @@
       "B1", "B2", "B3", "B4", "B5", "B6",
       "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8",
       "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10",
-      "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11"
+      "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "E13"
     ];
     let ticketCounter = 1000;
 
     const movies = [
-      { id: "M1", title: "Dhurandhar 2: The Revenge", showTime: "03:00 PM", seats: Array(39).fill(false) },
-      { id: "M2", title: "Ramayana: Part 1", showTime: "06:30 PM", seats: Array(39).fill(false) },
-      { id: "M3", title: "Drishyam 3: The Conclusion", showTime: "09:15 PM", seats: Array(39).fill(false) }
+      { id: "M1", title: "Dhurandhar 2: The Revenge", showTime: "03:00 PM", seats: Array(41).fill(false) },
+      { id: "M2", title: "Ramayana: Part 1", showTime: "06:30 PM", seats: Array(41).fill(false) },
+      { id: "M3", title: "Drishyam 3: The Conclusion", showTime: "09:15 PM", seats: Array(41).fill(false) }
     ];
 
     const bookedTickets = [];
@@ -244,6 +251,8 @@
       const isBooked = movie.seats[index];
       const isSelected = selectedSeat === seatNum;
       const vip = isVipSeat(index);
+      const selectedTicketType = Number(ticketTypeComboBox.value);
+      const matchesSelectedType = (selectedTicketType === 2 && vip) || (selectedTicketType === 1 && !vip);
 
       const btn = document.createElement("button");
       btn.type = "button";
@@ -253,27 +262,31 @@
         ? "bg-amber-500 hover:bg-amber-600 text-white border-amber-600"
         : "bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600";
       let cushionColor = vip ? "bg-amber-600" : "bg-emerald-600";
+
       if (isBooked) {
         btn.disabled = true;
         bodyColor = "bg-rose-500/85 text-white border-rose-600 opacity-85 cursor-not-allowed";
         cushionColor = "bg-rose-600";
+        if (isSelected) selectedSeat = -1;
+      } else if (!matchesSelectedType) {
+        btn.disabled = true;
+        bodyColor = "bg-slate-200 text-slate-400 border-slate-300 opacity-60 cursor-not-allowed";
+        cushionColor = "bg-slate-300";
         if (isSelected) selectedSeat = -1;
       } else if (isSelected) {
         bodyColor = "bg-indigo-600 text-white border-indigo-700 ring-2 ring-indigo-300 shadow-md scale-105";
         cushionColor = "bg-indigo-700";
       }
 
-      btn.className = `group relative flex flex-col items-center justify-center w-9 sm:w-10 pt-2 pb-1.5 rounded-t-xl rounded-b-md border-b-4 transition shrink-0 ${!isBooked ? "cursor-pointer" : ""} ${bodyColor}`;
+      btn.className = `group relative flex flex-col items-center justify-center w-8 sm:w-9 pt-2 pb-1.5 rounded-t-xl rounded-b-md border-b-4 transition shrink-0 ${(!isBooked && matchesSelectedType) ? "cursor-pointer" : ""} ${bodyColor}`;
       btn.innerHTML = `
-        <span class="text-[11px] font-bold leading-none">${isBooked ? "X" : code}</span>
-        <span class="w-6 sm:w-7 h-1.5 mt-1.5 rounded-full ${cushionColor} opacity-75"></span>
+        <span class="text-[10px] sm:text-[11px] font-bold leading-none">${isBooked ? "X" : code}</span>
+        <span class="w-5 sm:w-6 h-1.5 mt-1.5 rounded-full ${cushionColor} opacity-75"></span>
       `;
 
-      if (!isBooked) {
+      if (!isBooked && matchesSelectedType) {
         btn.addEventListener("click", () => {
           selectedSeat = seatNum;
-          ticketTypeComboBox.value = vip ? "2" : "1";
-          updatePriceSummary();
           hideAlert();
           refreshSeats();
         });
@@ -320,12 +333,12 @@
       const movie = movies[Number(movieComboBox.value)];
       auditorium.innerHTML = "";
 
-      // 39-seat progressive theater layout: 4 -> 6 -> 8 (VIP middle) -> 10 -> 11 (full-fill back row)
+      // 41-seat progressive theater layout: 4 -> 6 -> 8 (VIP middle) -> 10 -> 13 (full-fill back row)
       auditorium.appendChild(createRow(movie, "ROW A", [0, 1], [2, 3]));
       auditorium.appendChild(createRow(movie, "ROW B", [4, 5, 6], [7, 8, 9]));
       auditorium.appendChild(createRow(movie, "VIP · C", [10, 11, 12, 13], [14, 15, 16, 17], true));
       auditorium.appendChild(createRow(movie, "ROW D", [18, 19, 20, 21, 22], [23, 24, 25, 26, 27]));
-      auditorium.appendChild(createFullRow(movie, "ROW E", [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], false));
+      auditorium.appendChild(createFullRow(movie, "ROW E", [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], false));
 
       selectedSeatLabel.textContent = selectedSeat === -1
         ? "No seat selected"
@@ -341,22 +354,59 @@
       return subtotal + subtotal * VAT_RATE;
     }
 
-    function formatTicket(ticket) {
-      const typeLabel = ticket.type === 1 ? "Regular" : "VIP (Includes Lounge & Popcorn)";
+    function renderTicketCard(ticket) {
+      const isVip = ticket.type === 2;
       const code = SEAT_CODES[ticket.seatNumber - 1];
-      return [
-        "========================================",
-        "       TICKET BOOKED SUCCESSFULLY       ",
-        "========================================",
-        `Ticket ID    : ${ticket.ticketId}`,
-        `Customer     : ${ticket.customerName}`,
-        `Movie        : ${ticket.movie.title}`,
-        `Show Time    : ${ticket.movie.showTime}`,
-        `Seat         : ${code} (Seat #${ticket.seatNumber})`,
-        `Ticket Type  : ${typeLabel}`,
-        `Total Price  : ${ticket.totalPrice.toFixed(2)} BDT (incl. 15% VAT)`,
-        "========================================"
-      ].join("\n");
+      const topGradient = isVip
+        ? "from-amber-500 to-orange-500"
+        : "from-indigo-600 to-sky-500";
+      const badgeClass = isVip
+        ? "bg-amber-50 text-amber-700 border-amber-200"
+        : "bg-indigo-50 text-indigo-700 border-indigo-200";
+      const typeLabel = isVip ? "VIP · Lounge & Popcorn" : "Regular";
+      const vatAmount = isVip ? "120.00 BDT" : "52.50 BDT";
+
+      return `
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div class="h-1.5 w-full bg-gradient-to-r ${topGradient}"></div>
+          <div class="p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">${ticket.ticketId}</span>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeClass}">${typeLabel}</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mt-2">${ticket.movie.title}</h3>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Showtime</div>
+                <div class="text-sm font-bold text-slate-800">${ticket.movie.showTime}</div>
+              </div>
+            </div>
+
+            <div class="relative border-t border-dashed border-slate-200 my-1"></div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div>
+                <div class="text-slate-400 font-semibold uppercase text-[10px]">Customer</div>
+                <div class="font-bold text-slate-800 mt-0.5">${ticket.customerName}</div>
+              </div>
+              <div>
+                <div class="text-slate-400 font-semibold uppercase text-[10px]">Seat</div>
+                <div class="font-bold text-indigo-600 mt-0.5">${code} (Seat #${ticket.seatNumber})</div>
+              </div>
+              <div>
+                <div class="text-slate-400 font-semibold uppercase text-[10px]">VAT (15%)</div>
+                <div class="font-mono font-semibold text-slate-700 mt-0.5">${vatAmount}</div>
+              </div>
+              <div class="sm:text-right">
+                <div class="text-slate-400 font-semibold uppercase text-[10px]">Total Paid</div>
+                <div class="font-mono text-sm font-extrabold text-emerald-600 mt-0.5">${ticket.totalPrice.toFixed(2)} BDT</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     document.getElementById("bookBtn").addEventListener("click", () => {
@@ -370,6 +420,11 @@
       }
       if (selectedSeat === -1) {
         showAlert("Please select a seat first!", "warning");
+        return;
+      }
+      const vipSeat = isVipSeat(selectedSeat - 1);
+      if ((ticketType === 2 && !vipSeat) || (ticketType === 1 && vipSeat)) {
+        showAlert("Selected seat does not match the chosen Ticket Type!", "error");
         return;
       }
       if (movie.seats[selectedSeat - 1]) {
@@ -390,7 +445,7 @@
       bookedTickets.push(ticket);
 
       totalSoldBadge.textContent = String(bookedTickets.length);
-      outputArea.textContent = formatTicket(ticket);
+      outputArea.innerHTML = renderTicketCard(ticket);
       showAlert(`Booked ${ticket.ticketId} (${SEAT_CODES[selectedSeat - 1]}) for ${customerName}!`, "success");
 
       nameField.value = "";
@@ -401,16 +456,17 @@
     document.getElementById("viewAllBtn").addEventListener("click", () => {
       hideAlert();
       if (bookedTickets.length === 0) {
-        outputArea.textContent = `--- ALL BOOKED TICKETS (Total: 0) ---\nNo tickets booked yet.`;
+        outputArea.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-5 text-center text-xs text-slate-500">No tickets booked yet.</div>`;
         return;
       }
-      const header = `--- ALL BOOKED TICKETS (Total: ${bookedTickets.length}) ---\n\n`;
-      const list = bookedTickets.map(formatTicket).join("\n\n");
-      outputArea.textContent = header + list;
+      outputArea.innerHTML = `
+        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">All Booked Tickets (${bookedTickets.length})</div>
+        ${bookedTickets.map(renderTicketCard).join("")}
+      `;
     });
 
     document.getElementById("clearLogBtn").addEventListener("click", () => {
-      outputArea.textContent = "";
+      outputArea.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-5 text-center text-xs text-slate-500">Receipt log cleared.</div>`;
     });
 
     movieComboBox.addEventListener("change", () => {
@@ -419,7 +475,12 @@
       refreshSeats();
     });
 
-    ticketTypeComboBox.addEventListener("change", updatePriceSummary);
+    ticketTypeComboBox.addEventListener("change", () => {
+      selectedSeat = -1;
+      hideAlert();
+      updatePriceSummary();
+      refreshSeats();
+    });
 
     updatePriceSummary();
     refreshSeats();
