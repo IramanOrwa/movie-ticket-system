@@ -38,7 +38,8 @@ public class MovieTicketGUI extends JFrame {
             "A1", "A2", "A3", "A4",
             "B1", "B2", "B3", "B4", "B5", "B6",
             "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8",
-            "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11"
+            "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10",
+            "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11"
     };
 
     private final BookingService service;
@@ -47,7 +48,7 @@ public class MovieTicketGUI extends JFrame {
     private JComboBox<String> movieComboBox;
     private JComboBox<String> ticketTypeComboBox;
     private JTextField nameField;
-    private final JButton[] seatButtons = new JButton[29];
+    private final JButton[] seatButtons = new JButton[39];
     private JTextArea outputArea;
     private JLabel soldBadgeLabel;
     private JLabel selectedSeatLabel;
@@ -58,8 +59,8 @@ public class MovieTicketGUI extends JFrame {
         service = new BookingService();
 
         setTitle("Movie Ticket Management System");
-        setSize(1160, 740);
-        setMinimumSize(new Dimension(1040, 660));
+        setSize(1160, 790);
+        setMinimumSize(new Dimension(1040, 700));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -262,7 +263,7 @@ public class MovieTicketGUI extends JFrame {
         JPanel legend = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
         legend.setOpaque(false);
         legend.add(createLegendItem("Regular", SEAT_FREE));
-        legend.add(createLegendItem("VIP (Row D)", SEAT_VIP));
+        legend.add(createLegendItem("VIP (Row C)", SEAT_VIP));
         legend.add(createLegendItem("Selected", SEAT_SELECTED));
         legend.add(createLegendItem("Booked", SEAT_BOOKED));
 
@@ -273,39 +274,41 @@ public class MovieTicketGUI extends JFrame {
         northWrap.add(legend, BorderLayout.SOUTH);
         card.add(northWrap, BorderLayout.NORTH);
 
-        // Create 29 seat buttons
-        for (int i = 0; i < 29; i++) {
+        // Create 39 seat buttons
+        for (int i = 0; i < 39; i++) {
             final int seatNum = i + 1;
             JButton btn = new JButton(SEAT_CODES[i]);
             btn.setFont(new Font("SansSerif", Font.BOLD, 10));
             btn.setFocusPainted(false);
             btn.setOpaque(true);
             btn.setBorderPainted(false);
-            btn.setPreferredSize(new Dimension(46, 38));
+            btn.setPreferredSize(new Dimension(46, 36));
             btn.setToolTipText("Seat " + seatNum + " (" + SEAT_CODES[i] + ")");
             btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             btn.addActionListener(e -> {
                 selectedSeat = seatNum;
-                ticketTypeComboBox.setSelectedIndex(seatNum >= 19 ? 1 : 0);
+                ticketTypeComboBox.setSelectedIndex((seatNum >= 11 && seatNum <= 18) ? 1 : 0);
                 updatePriceSummary();
                 refreshSeats();
             });
             seatButtons[i] = btn;
         }
 
-        // Real Theater Auditorium Rows (29 seats: 4 -> 6 -> 8 -> 11 full-fill back row)
+        // Real Theater Auditorium Rows (39 seats: 4 -> 6 -> 8 (VIP) -> 10 -> 11)
         JPanel auditorium = new JPanel();
         auditorium.setOpaque(false);
         auditorium.setLayout(new BoxLayout(auditorium, BoxLayout.Y_AXIS));
-        auditorium.setBorder(new EmptyBorder(8, 4, 8, 4));
+        auditorium.setBorder(new EmptyBorder(6, 4, 6, 4));
 
         auditorium.add(createTheaterRow("ROW A", new int[]{0, 1}, new int[]{2, 3}));
-        auditorium.add(Box.createVerticalStrut(10));
+        auditorium.add(Box.createVerticalStrut(8));
         auditorium.add(createTheaterRow("ROW B", new int[]{4, 5, 6}, new int[]{7, 8, 9}));
-        auditorium.add(Box.createVerticalStrut(10));
-        auditorium.add(createTheaterRow("ROW C", new int[]{10, 11, 12, 13}, new int[]{14, 15, 16, 17}));
-        auditorium.add(Box.createVerticalStrut(10));
-        auditorium.add(createFullTheaterRow("VIP · D", new int[]{18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28}));
+        auditorium.add(Box.createVerticalStrut(8));
+        auditorium.add(createTheaterRow("VIP · C", new int[]{10, 11, 12, 13}, new int[]{14, 15, 16, 17}));
+        auditorium.add(Box.createVerticalStrut(8));
+        auditorium.add(createTheaterRow("ROW D", new int[]{18, 19, 20, 21, 22}, new int[]{23, 24, 25, 26, 27}));
+        auditorium.add(Box.createVerticalStrut(8));
+        auditorium.add(createFullTheaterRow("ROW E", new int[]{28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38}));
 
         card.add(auditorium, BorderLayout.CENTER);
 
@@ -399,7 +402,7 @@ public class MovieTicketGUI extends JFrame {
         outputArea.setCaretColor(TEXT_PRIMARY);
         outputArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
         outputArea.setBorder(new EmptyBorder(10, 12, 10, 12));
-        outputArea.setText("Select a movie, choose an auditorium seat (A1-D11), enter customer name, and click \"Book Ticket\".");
+        outputArea.setText("Select a movie, choose an auditorium seat (A1-E11), enter customer name, and click \"Book Ticket\".");
 
         JScrollPane scrollPane = new JScrollPane(outputArea);
         scrollPane.setBorder(new LineBorder(BORDER_COLOR, 1, true));
@@ -499,7 +502,7 @@ public class MovieTicketGUI extends JFrame {
         int movieIndex = movieComboBox.getSelectedIndex() + 1;
         try {
             Movie movie = service.getMovieByIndex(movieIndex);
-            for (int i = 0; i < 29; i++) {
+            for (int i = 0; i < 39; i++) {
                 int seatNum = i + 1;
                 String code = SEAT_CODES[i];
                 if (movie.isSeatBooked(seatNum)) {
@@ -514,7 +517,7 @@ public class MovieTicketGUI extends JFrame {
                     seatButtons[i].setEnabled(true);
                     seatButtons[i].setText(code);
                 } else {
-                    seatButtons[i].setBackground(i >= 18 ? SEAT_VIP : SEAT_FREE);
+                    seatButtons[i].setBackground((i >= 10 && i <= 17) ? SEAT_VIP : SEAT_FREE);
                     seatButtons[i].setForeground(Color.WHITE);
                     seatButtons[i].setEnabled(true);
                     seatButtons[i].setText(code);
