@@ -110,8 +110,9 @@
           </div>
 
           <!-- Legend -->
-          <div class="flex items-center justify-center gap-5 text-xs text-slate-600">
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Available</span>
+          <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-5 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Regular</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> VIP (Row D)</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span> Selected</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Booked</span>
           </div>
@@ -232,18 +233,25 @@
       statusAlert.classList.add("hidden");
     }
 
+    function isVipSeat(index) {
+      return index >= 18; // Row D (D1-D11) are VIP seats
+    }
+
     function createTheaterChair(movie, index) {
       const seatNum = index + 1;
       const code = SEAT_CODES[index];
       const isBooked = movie.seats[index];
       const isSelected = selectedSeat === seatNum;
+      const vip = isVipSeat(index);
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.title = `Seat #${seatNum} (${code})`;
+      btn.title = `Seat #${seatNum} (${code}${vip ? " - VIP" : " - Regular"})`;
 
-      let bodyColor = "bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600";
-      let cushionColor = "bg-emerald-600";
+      let bodyColor = vip
+        ? "bg-amber-500 hover:bg-amber-600 text-white border-amber-600"
+        : "bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600";
+      let cushionColor = vip ? "bg-amber-600" : "bg-emerald-600";
       if (isBooked) {
         btn.disabled = true;
         bodyColor = "bg-rose-500/85 text-white border-rose-600 opacity-85 cursor-not-allowed";
@@ -263,6 +271,8 @@
       if (!isBooked) {
         btn.addEventListener("click", () => {
           selectedSeat = seatNum;
+          ticketTypeComboBox.value = vip ? "2" : "1";
+          updatePriceSummary();
           hideAlert();
           refreshSeats();
         });
@@ -291,12 +301,12 @@
       return rowEl;
     }
 
-    function createFullRow(movie, rowLabel, indices) {
+    function createFullRow(movie, rowLabel, indices, isVipRow = false) {
       const rowEl = document.createElement("div");
       rowEl.className = "flex items-center justify-center gap-1.5 sm:gap-2 min-w-max";
 
       const labelEl = document.createElement("span");
-      labelEl.className = "w-12 shrink-0 whitespace-nowrap text-[11px] font-bold text-slate-400 tracking-wider text-right pr-1";
+      labelEl.className = `w-12 shrink-0 whitespace-nowrap text-[11px] font-bold tracking-wider text-right pr-1 ${isVipRow ? "text-amber-600" : "text-slate-400"}`;
       labelEl.textContent = rowLabel;
       rowEl.appendChild(labelEl);
 
@@ -309,11 +319,11 @@
       const movie = movies[Number(movieComboBox.value)];
       auditorium.innerHTML = "";
 
-      // 29-seat progressive theater layout: 4 -> 6 -> 8 -> 11 (full-fill back row)
+      // 29-seat progressive theater layout: 4 -> 6 -> 8 -> 11 (VIP back row)
       auditorium.appendChild(createRow(movie, "ROW A", [0, 1], [2, 3]));
       auditorium.appendChild(createRow(movie, "ROW B", [4, 5, 6], [7, 8, 9]));
       auditorium.appendChild(createRow(movie, "ROW C", [10, 11, 12, 13], [14, 15, 16, 17]));
-      auditorium.appendChild(createFullRow(movie, "ROW D", [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]));
+      auditorium.appendChild(createFullRow(movie, "VIP · D", [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28], true));
 
       selectedSeatLabel.textContent = selectedSeat === -1
         ? "No seat selected"

@@ -28,6 +28,7 @@ public class MovieTicketGUI extends JFrame {
     private static final Color ACCENT_INDIGO = new Color(79, 70, 229);   // #4F46E5
     private static final Color ACCENT_INDIGO_HOVER = new Color(67, 56, 202);
     private static final Color SEAT_FREE = new Color(16, 185, 129);      // #10B981
+    private static final Color SEAT_VIP = new Color(245, 158, 11);       // #F59E0B
     private static final Color SEAT_BOOKED = new Color(244, 63, 94);     // #F43F5E
     private static final Color SEAT_SELECTED = new Color(79, 70, 229);   // #4F46E5
     private static final Color BTN_SECONDARY_BG = new Color(241, 245, 249);
@@ -258,9 +259,10 @@ public class MovieTicketGUI extends JFrame {
         screenText.setBorder(new EmptyBorder(14, 0, 0, 0));
         screenPanel.add(screenText, BorderLayout.CENTER);
 
-        JPanel legend = new JPanel(new FlowLayout(FlowLayout.CENTER, 18, 0));
+        JPanel legend = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
         legend.setOpaque(false);
-        legend.add(createLegendItem("Available", SEAT_FREE));
+        legend.add(createLegendItem("Regular", SEAT_FREE));
+        legend.add(createLegendItem("VIP (Row D)", SEAT_VIP));
         legend.add(createLegendItem("Selected", SEAT_SELECTED));
         legend.add(createLegendItem("Booked", SEAT_BOOKED));
 
@@ -284,6 +286,8 @@ public class MovieTicketGUI extends JFrame {
             btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
             btn.addActionListener(e -> {
                 selectedSeat = seatNum;
+                ticketTypeComboBox.setSelectedIndex(seatNum >= 19 ? 1 : 0);
+                updatePriceSummary();
                 refreshSeats();
             });
             seatButtons[i] = btn;
@@ -301,7 +305,7 @@ public class MovieTicketGUI extends JFrame {
         auditorium.add(Box.createVerticalStrut(10));
         auditorium.add(createTheaterRow("ROW C", new int[]{10, 11, 12, 13}, new int[]{14, 15, 16, 17}));
         auditorium.add(Box.createVerticalStrut(10));
-        auditorium.add(createFullTheaterRow("ROW D", new int[]{18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28}));
+        auditorium.add(createFullTheaterRow("VIP · D", new int[]{18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28}));
 
         card.add(auditorium, BorderLayout.CENTER);
 
@@ -510,7 +514,7 @@ public class MovieTicketGUI extends JFrame {
                     seatButtons[i].setEnabled(true);
                     seatButtons[i].setText(code);
                 } else {
-                    seatButtons[i].setBackground(SEAT_FREE);
+                    seatButtons[i].setBackground(i >= 18 ? SEAT_VIP : SEAT_FREE);
                     seatButtons[i].setForeground(Color.WHITE);
                     seatButtons[i].setEnabled(true);
                     seatButtons[i].setText(code);
