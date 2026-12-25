@@ -186,8 +186,8 @@ public class MovieTicketGUI extends JFrame {
         card.add(createFieldLabel("Ticket Type"));
         card.add(Box.createVerticalStrut(5));
         String[] ticketTypes = {
-                "Regular (350 BDT + 15% VAT)",
-                "VIP (600 BDT + 200 Lounge + 15% VAT)"
+                "Regular (350 BDT)",
+                "VIP (600 BDT + 200 Lounge)"
         };
         ticketTypeComboBox = new JComboBox<>(ticketTypes);
         styleComboBox(ticketTypeComboBox);
