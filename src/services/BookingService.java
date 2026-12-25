@@ -12,10 +12,10 @@ public class BookingService {
     private List<Ticket> bookedTickets = new ArrayList<>();
 
     public BookingService() {
-        // Default Movies (41 seats each)
-        movies.add(new Movie("M1", "Dhurandhar 2: The Revenge", "03:00 PM", 41));
-        movies.add(new Movie("M2", "Ramayana: Part 1", "06:30 PM", 41));
-        movies.add(new Movie("M3", "Drishyam 3: The Conclusion", "09:15 PM", 41));
+        // Default Movies (40 seats each)
+        movies.add(new Movie("M1", "Dhurandhar 2: The Revenge", "03:00 PM", 40));
+        movies.add(new Movie("M2", "Ramayana: Part 1", "06:30 PM", 40));
+        movies.add(new Movie("M3", "Drishyam 3: The Conclusion", "09:15 PM", 40));
     }
 
     public void showMovies() {
