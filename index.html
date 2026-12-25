@@ -6,7 +6,7 @@
   <title>Movie Ticket Management System</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
 </head>
-<body class="bg-gradient-to-br from-sky-50 via-white to-indigo-50 text-slate-900 antialiased min-h-screen p-4 sm:p-6">
+<body class="bg-gradient-to-br from-sky-50 via-white to-indigo-50 text-slate-900 antialiased min-h-screen p-3 sm:p-6 overflow-x-hidden">
   <div class="max-w-6xl mx-auto space-y-4">
     <!-- Header -->
     <header class="bg-white border border-slate-200 shadow-sm rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
@@ -117,9 +117,12 @@
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Booked</span>
           </div>
 
+          <!-- Mobile swipe hint -->
+          <p class="sm:hidden text-center text-[11px] text-slate-400">← Swipe seats horizontally to view full row →</p>
+
           <!-- Theater Auditorium Rows -->
-          <div id="auditorium" class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 sm:p-5 space-y-4 overflow-x-auto">
-            <!-- Populated by JS: Row A (4 seats) & Row B (6 seats) with center aisle -->
+          <div id="auditorium" class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3 sm:p-5 overflow-x-auto">
+            <!-- Populated by JS inside a centered wrapper -->
           </div>
         </div>
 
@@ -128,14 +131,14 @@
           <button
             id="bookBtn"
             type="button"
-            class="px-4 py-2.5 text-sm font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer"
+            class="min-h-[44px] px-4 py-2.5 text-sm font-bold rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer"
           >
             Book Ticket
           </button>
           <button
             id="viewAllBtn"
             type="button"
-            class="px-4 py-2.5 text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition cursor-pointer"
+            class="min-h-[44px] px-4 py-2.5 text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition cursor-pointer"
           >
             View All Bookings
           </button>
@@ -333,12 +336,17 @@
       const movie = movies[Number(movieComboBox.value)];
       auditorium.innerHTML = "";
 
+      const rowsWrap = document.createElement("div");
+      rowsWrap.className = "mx-auto w-max space-y-2.5 sm:space-y-3";
+
       // 41-seat progressive theater layout: 4 -> 6 -> 8 (VIP middle) -> 10 -> 13 (full-fill back row)
-      auditorium.appendChild(createRow(movie, "ROW A", [0, 1], [2, 3]));
-      auditorium.appendChild(createRow(movie, "ROW B", [4, 5, 6], [7, 8, 9]));
-      auditorium.appendChild(createRow(movie, "VIP · C", [10, 11, 12, 13], [14, 15, 16, 17], true));
-      auditorium.appendChild(createRow(movie, "ROW D", [18, 19, 20, 21, 22], [23, 24, 25, 26, 27]));
-      auditorium.appendChild(createFullRow(movie, "ROW E", [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], false));
+      rowsWrap.appendChild(createRow(movie, "ROW A", [0, 1], [2, 3]));
+      rowsWrap.appendChild(createRow(movie, "ROW B", [4, 5, 6], [7, 8, 9]));
+      rowsWrap.appendChild(createRow(movie, "VIP · C", [10, 11, 12, 13], [14, 15, 16, 17], true));
+      rowsWrap.appendChild(createRow(movie, "ROW D", [18, 19, 20, 21, 22], [23, 24, 25, 26, 27]));
+      rowsWrap.appendChild(createFullRow(movie, "ROW E", [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40], false));
+
+      auditorium.appendChild(rowsWrap);
 
       selectedSeatLabel.textContent = selectedSeat === -1
         ? "No seat selected"
