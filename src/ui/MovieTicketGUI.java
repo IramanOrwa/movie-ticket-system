@@ -170,9 +170,9 @@ public class MovieTicketGUI extends JFrame {
         card.add(createFieldLabel("Select Movie"));
         card.add(Box.createVerticalStrut(5));
         String[] movieNames = {
-                "1. Interstellar (03:00 PM)",
-                "2. Inception (06:30 PM)",
-                "3. Spider-Man: No Way Home (09:15 PM)"
+                "1. Dhurandhar 2: The Revenge (03:00 PM)",
+                "2. Ramayana: Part 1 (06:30 PM)",
+                "3. Drishyam 3: The Conclusion (09:15 PM)"
         };
         movieComboBox = new JComboBox<>(movieNames);
         styleComboBox(movieComboBox);

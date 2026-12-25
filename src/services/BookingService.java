@@ -13,9 +13,9 @@ public class BookingService {
 
     public BookingService() {
         // Default Movies (29 seats each)
-        movies.add(new Movie("M1", "Interstellar", "03:00 PM", 29));
-        movies.add(new Movie("M2", "Inception", "06:30 PM", 29));
-        movies.add(new Movie("M3", "Spider-Man: No Way Home", "09:15 PM", 29));
+        movies.add(new Movie("M1", "Dhurandhar 2: The Revenge", "03:00 PM", 29));
+        movies.add(new Movie("M2", "Ramayana: Part 1", "06:30 PM", 29));
+        movies.add(new Movie("M3", "Drishyam 3: The Conclusion", "09:15 PM", 29));
     }
 
     public void showMovies() {
